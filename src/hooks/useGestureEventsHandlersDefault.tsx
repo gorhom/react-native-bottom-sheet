@@ -381,7 +381,11 @@ export const useGestureEventsHandlersDefault: GestureEventsHandlersHookType =
         let rawDestinationPosition =
           translationY + context.value.initialPosition;
 
-        if (wasGestureHandledByScrollView) {
+        if (
+          wasGestureHandledByScrollView &&
+          (context.value.initialPosition === highestSnapPoint ||
+            !context.value.isScrollablePositionLocked)
+        ) {
           rawDestinationPosition -= scrollableContentOffsetY;
         }
 
