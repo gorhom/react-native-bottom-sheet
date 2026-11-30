@@ -11,6 +11,14 @@ import { useBottomSheetInternal } from './useBottomSheetInternal';
 export type ScrollEventContextType = {
   initialContentOffsetY: number;
   shouldLockInitialPosition: boolean;
+  /**
+   * On iOS (Fabric), a non-animated `scrollTo` re-dispatches `onScroll` and
+   * `onMomentumScrollEnd` synchronously, re-entering these handlers. When the
+   * lock position is outside the scrollable range, the offset is clamped and
+   * never reaches it, so the re-entrancy would never end and overflow the
+   * native stack.
+   */
+  isLockingScrollable?: boolean;
 };
 
 export const useScrollEventsHandlersDefault: ScrollEventsHandlersHookType = (
@@ -55,8 +63,15 @@ export const useScrollEventsHandlersDefault: ScrollEventsHandlersHookType = (
           const lockPosition = context.shouldLockInitialPosition
             ? (context.initialContentOffsetY ?? 0)
             : 0;
-          // @ts-expect-error
-          scrollTo(scrollableRef, 0, lockPosition, false);
+          if (!context.isLockingScrollable) {
+            context.isLockingScrollable = true;
+            try {
+              // @ts-expect-error
+              scrollTo(scrollableRef, 0, lockPosition, false);
+            } finally {
+              context.isLockingScrollable = false;
+            }
+          }
           scrollableContentOffsetY.value = lockPosition;
           return;
         }
@@ -104,8 +119,15 @@ export const useScrollEventsHandlersDefault: ScrollEventsHandlersHookType = (
           const lockPosition = context.shouldLockInitialPosition
             ? (context.initialContentOffsetY ?? 0)
             : 0;
-          // @ts-expect-error
-          scrollTo(scrollableRef, 0, lockPosition, false);
+          if (!context.isLockingScrollable) {
+            context.isLockingScrollable = true;
+            try {
+              // @ts-expect-error
+              scrollTo(scrollableRef, 0, lockPosition, false);
+            } finally {
+              context.isLockingScrollable = false;
+            }
+          }
           scrollableContentOffsetY.value = lockPosition;
           return;
         }
@@ -134,8 +156,15 @@ export const useScrollEventsHandlersDefault: ScrollEventsHandlersHookType = (
           const lockPosition = context.shouldLockInitialPosition
             ? (context.initialContentOffsetY ?? 0)
             : 0;
-          // @ts-expect-error
-          scrollTo(scrollableRef, 0, lockPosition, false);
+          if (!context.isLockingScrollable) {
+            context.isLockingScrollable = true;
+            try {
+              // @ts-expect-error
+              scrollTo(scrollableRef, 0, lockPosition, false);
+            } finally {
+              context.isLockingScrollable = false;
+            }
+          }
           scrollableContentOffsetY.value = 0;
           return;
         }
