@@ -1586,15 +1586,36 @@ const BottomSheetComponent = forwardRef<BottomSheet, BottomSheetProps>(
     useAnimatedReaction(
       () => animatedDetentsState.get().detents,
       (result, previous) => {
+        const detentsUnchanged =
+          JSON.stringify(result) === JSON.stringify(previous);
+
         /**
          * if values did not change, and did handle on mount animation
          * then we early exit the method.
          */
-        if (
-          JSON.stringify(result) === JSON.stringify(previous) &&
-          didAnimateOnMount.value
-        ) {
+        if (detentsUnchanged && didAnimateOnMount.value) {
           return;
+        }
+
+        /**
+         * if values did not change while the mount animation is still running,
+         * then we early exit as well.
+         *
+         * `didAnimateOnMount` is only set once an animation completes, so the
+         * check above cannot cover the mount animation itself. presenting a
+         * modal renders its portal twice, which re-emits identical detents and
+         * would otherwise restart the running mount animation from its current
+         * position, with its velocity reset and `onAnimate` fired a second time.
+         */
+        if (detentsUnchanged) {
+          const { status, source } = animatedAnimationState.get();
+
+          if (
+            status === ANIMATION_STATUS.RUNNING &&
+            source === ANIMATION_SOURCE.MOUNT
+          ) {
+            return;
+          }
         }
 
         /**
@@ -1617,7 +1638,12 @@ const BottomSheetComponent = forwardRef<BottomSheet, BottomSheetProps>(
 
         evaluatePosition(ANIMATION_SOURCE.SNAP_POINT_CHANGE);
       },
-      [isLayoutCalculated, didAnimateOnMount, animatedDetentsState]
+      [
+        isLayoutCalculated,
+        didAnimateOnMount,
+        animatedDetentsState,
+        animatedAnimationState,
+      ]
     );
 
     /**
