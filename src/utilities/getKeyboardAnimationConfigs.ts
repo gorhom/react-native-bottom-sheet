@@ -37,8 +37,11 @@ export const getKeyboardAnimationConfigs = (
         stiffness: 1000,
         mass: 3,
         overshootClamping: true,
+        // Reanimated 3 only
         restDisplacementThreshold: 10,
         restSpeedThreshold: 10,
+        // Reanimated 4 only, it ignores the two thresholds above
+        energyThreshold: 1e-5,
       };
   }
 };

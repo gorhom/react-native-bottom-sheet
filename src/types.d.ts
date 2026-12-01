@@ -152,6 +152,7 @@ export type SpringConfig = {
   overshootClamping?: boolean;
   restDisplacementThreshold?: number;
   restSpeedThreshold?: number;
+  energyThreshold?: number;
   velocity?: number;
   reduceMotion?: ReduceMotion;
 } & (
