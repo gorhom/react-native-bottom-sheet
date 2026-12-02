@@ -466,7 +466,12 @@ const BottomSheetComponent = forwardRef<BottomSheet, BottomSheetProps>(
       [_providedOnChange, animatedDetentsState]
     );
     const handleOnAnimate = useCallback(
-      function handleOnAnimate(targetIndex: number, targetPosition: number) {
+      function handleOnAnimate(
+        fromIndex: number,
+        targetIndex: number,
+        fromPosition: number,
+        targetPosition: number
+      ) {
         if (__DEV__) {
           print({
             component: 'BottomSheet',
@@ -475,13 +480,13 @@ const BottomSheetComponent = forwardRef<BottomSheet, BottomSheetProps>(
             params: {
               toIndex: targetIndex,
               toPosition: targetPosition,
-              fromIndex: animatedCurrentIndex.value,
-              fromPosition: animatedPosition.value,
+              fromIndex,
+              fromPosition,
             },
           });
         }
 
-        if (targetIndex === animatedCurrentIndex.get()) {
+        if (targetIndex === fromIndex) {
           return;
         }
 
@@ -490,13 +495,13 @@ const BottomSheetComponent = forwardRef<BottomSheet, BottomSheetProps>(
         }
 
         _providedOnAnimate(
-          animatedCurrentIndex.value,
+          fromIndex,
           targetIndex,
-          animatedPosition.value,
+          fromPosition,
           targetPosition
         );
       },
-      [_providedOnAnimate, animatedCurrentIndex, animatedPosition]
+      [_providedOnAnimate]
     );
     const handleOnClose = useCallback(
       function handleOnClose() {
@@ -607,7 +612,16 @@ const BottomSheetComponent = forwardRef<BottomSheet, BottomSheetProps>(
           return;
         }
 
-        if (position === animatedPosition.get()) {
+        const currentPosition = animatedPosition.get();
+        const currentIndex = animatedCurrentIndex.get();
+        const isSamePosition = position === currentPosition;
+        if (
+          isSamePosition &&
+          (Platform.OS !== 'web' ||
+            source !== ANIMATION_SOURCE.GESTURE ||
+            currentIndex === -1 ||
+            position !== animatedDetentsState.get().closedDetentPosition)
+        ) {
           return;
         }
 
@@ -683,7 +697,18 @@ const BottomSheetComponent = forwardRef<BottomSheet, BottomSheetProps>(
         /**
          * fire `onAnimate` callback
          */
-        runOnJS(handleOnAnimate)(index, position);
+        runOnJS(handleOnAnimate)(
+          currentIndex,
+          index,
+          currentPosition,
+          position
+        );
+
+        // A web pan can reach the closed position before its index is settled.
+        if (isSamePosition) {
+          animateToPositionCompleted(true);
+          return;
+        }
 
         /**
          * start animation
@@ -705,6 +730,7 @@ const BottomSheetComponent = forwardRef<BottomSheet, BottomSheetProps>(
         _providedOverrideReduceMotion,
         animatedDetentsState,
         animatedAnimationState,
+        animatedCurrentIndex,
         animatedKeyboardState,
         animatedPosition,
         animatedSheetState,
