@@ -667,6 +667,32 @@ const BottomSheetComponent = forwardRef<BottomSheet, BottomSheetProps>(
         }
 
         /**
+         * a target that is not a detent while the sheet is not closing: with dynamic sizing
+         * the detents can change after the target was taken (the content is measured while
+         * the sheet rises), and `snapToPosition` targets a temporary position on purpose.
+         * left at -1 it is written to `nextIndex`, and the completed animation reports a
+         * close with the sheet in view (`onClose`, which also dismisses a modal). use the
+         * nearest detent instead.
+         */
+        if (
+          index === -1 &&
+          position !== closedDetentPosition &&
+          detents !== undefined &&
+          detents.length > 0
+        ) {
+          let nearest = 0;
+          for (let i = 1; i < detents.length; i++) {
+            if (
+              Math.abs(detents[i] - (position + offset)) <
+              Math.abs(detents[nearest] - (position + offset))
+            ) {
+              nearest = i;
+            }
+          }
+          index = nearest;
+        }
+
+        /**
          * set the animation state
          */
         animatedAnimationState.set(state => {
