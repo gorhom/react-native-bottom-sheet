@@ -16,8 +16,13 @@ import { useBottomSheetInternal } from '../../hooks';
 import { findNodeHandle } from '../../utilities';
 import type { BottomSheetTextInputProps } from './types';
 
+/**
+ * the forwarded ref is React Native's `TextInput` instance.
+ */
+type BottomSheetTextInputRef = React.ComponentRef<typeof RNTextInput>;
+
 const BottomSheetTextInputComponent = forwardRef<
-  TextInput | undefined,
+  BottomSheetTextInputRef | undefined,
   BottomSheetTextInputProps
 >(({ onFocus, onBlur, ...rest }, providedRef) => {
   //#region refs
@@ -121,7 +126,14 @@ const BottomSheetTextInputComponent = forwardRef<
   );
 });
 
-const BottomSheetTextInput = memo(BottomSheetTextInputComponent);
+// annotated so the generated typings keep `ComponentRef` instead of
+// inlining the instance type, which differs between React Native versions.
+const BottomSheetTextInput: React.MemoExoticComponent<
+  React.ForwardRefExoticComponent<
+    BottomSheetTextInputProps &
+      React.RefAttributes<BottomSheetTextInputRef | undefined>
+  >
+> = memo(BottomSheetTextInputComponent);
 BottomSheetTextInput.displayName = 'BottomSheetTextInput';
 
 export default BottomSheetTextInput;
