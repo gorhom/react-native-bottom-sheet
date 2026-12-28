@@ -167,11 +167,7 @@ Handle height helps to calculate the internal container and sheet layouts. If `h
 
 ### containerHeight
 
-Container height helps to calculate the internal sheet layouts. If `containerHeight` not provided, the library internally will calculate it, however this will cause an extra re-rendering.
-
-| type   | default | required |
-| ------ | ------- | -------- |
-| number | 0       | NO       |
+Deprecated. Use `containerLayoutState` instead. Passing `containerHeight` now throws a validation error in development.
 
 ### contentHeight
 
@@ -183,11 +179,16 @@ Content height helps dynamic snap points calculation.
 
 ### containerOffset
 
-Container offset helps to accurately detect container offsets.
+Deprecated. Use `containerLayoutState` instead. Passing `containerOffset` now throws a validation error in development.
 
-| type                          | default   | required |
-| ----------------------------- | --------- | -------- |
-| Animated.SharedValue\<Insets\> | undefined | NO       |
+### containerLayoutState
+
+Shared container layout state containing the container height in pixels and all four offsets (`top`, `right`, `bottom`, and `left`).
+If omitted, the sheet calculates its own container layout.
+
+| type                                                           | default   | required |
+| -------------------------------------------------------------- | --------- | -------- |
+| `SharedValue<{ height: number; offset: Required<Insets> }>`      | undefined | NO       |
 
 ### topInset
 
